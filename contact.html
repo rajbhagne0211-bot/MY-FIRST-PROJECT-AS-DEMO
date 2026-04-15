@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | EasyPisz - Gaming Hub</title>
+    <style>
+        /* ========================================
+        1. GLOBAL STYLES & VARIABLES
+        ========================================
+        */
+        :root {
+            --primary-bg: #0a0a0c;
+            --accent-purple: #8a2be2;
+            --accent-cyan: #00f2ff;
+            --accent-green: #39ff14;
+            --text-main: #ffffff;
+            --text-dim: #b0b0b0;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --nav-height: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            background: radial-gradient(circle at top right, #1a0b2e, #0a0a0c 50%);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ========================================
+        2. NAVIGATION BAR
+        ========================================
+        */
+        nav {
+            height: var(--nav-height);
+            background: rgba(10, 10, 12, 0.8);
+            backdrop-filter: blur(15px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10%;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-decoration: none;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent-purple);
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent-purple);
+            box-shadow: 0 0 10px var(--accent-purple);
+        }
+
+        /* ========================================
+        3. HEADER SECTION
+        ========================================
+        */
+        .header {
+            margin-top: calc(var(--nav-height) + 50px);
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+    font-size: 3rem;
+    /* Use both prefixed and standard properties for maximum compatibility */
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent; /* Fallback for browsers not supporting text-fill */
+    
+    margin-bottom: 10px;
+    
+    /* Added 'forwards' to ensure opacity stays at 1 after animation finishes */
+    animation: fadeInDown 0.8s ease forwards;
+    
+    /* Helps prevent clipping on some mobile browsers */
+    display: inline-block;
+    width: 100%;
+}
+
+/* Ensure the animation is properly defined */
+@keyframes fadeInDown {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+        .header p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ========================================
+        4. MAIN LAYOUT
+        ========================================
+        */
+        .container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 40px;
+        }
+
+        /* ========================================
+        5. CONTACT FORM STYLES
+        ========================================
+        */
+        .contact-form-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-form-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .form-label {
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            color: var(--text-dim);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .form-input:focus ~ .form-label,
+        .form-input:not(:placeholder-shown) ~ .form-label {
+            top: -25px;
+            left: 5px;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+        }
+
+        .error-text {
+            color: #ff4d4d;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* ========================================
+        6. STAR RATING SYSTEM
+        ========================================
+        */
+        .rating-container {
+            margin-bottom: 30px;
+        }
+
+        .rating-container p {
+            margin-bottom: 10px;
+            color: var(--text-dim);
+        }
+
+        .stars {
+            display: flex;
+            gap: 10px;
+        }
+
+        .star {
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #444;
+            transition: var(--transition);
+        }
+
+        .star.active, .star:hover {
+            color: #ffcc00;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.5);
+        }
+
+        /* ========================================
+        7. BUTTONS
+        ========================================
+        */
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--accent-purple), #5e17eb);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.4);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.6);
+            filter: brightness(1.2);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ========================================
+        8. SIDEBAR INFO & MAP
+        ========================================
+        */
+        .info-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .info-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .info-card h3 {
+            color: var(--accent-cyan);
+            margin-bottom: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            color: var(--text-dim);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            transition: var(--transition);
+        }
+
+        .social-icon:hover {
+            background: var(--accent-purple);
+            transform: scale(1.1);
+        }
+
+        .map-placeholder {
+            height: 250px;
+            background: repeating-linear-gradient(45deg, #111, #111 10px, #161616 10px, #161616 20px);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #444;
+            border: 1px dashed #333;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        /* ========================================
+        9. RECENT FEEDBACK UI
+        ========================================
+        */
+        .recent-feedback {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 242, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-cyan);
+            display: none;
+        }
+
+        .recent-feedback h4 {
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            margin-bottom: 5px;
+        }
+
+        /* ========================================
+        10. FOOTER
+        ========================================
+        */
+        footer {
+            padding: 60px 10% 20px;
+            background: #050505;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .footer-content {
+            margin-bottom: 30px;
+        }
+
+        .footer-copy {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* ========================================
+        11. ANIMATIONS & RESPONSIVE
+        ========================================
+        */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--accent-green);
+            color: black;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(57, 255, 20, 0.3);
+            display: none;
+            z-index: 2000;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.2rem; }
+        }
+        /* Mobile Menu Toggle Button */
+.menu-toggle {
+    display: none; /* Hidden on desktop */
+    flex-direction: column;
+    cursor: pointer;
+    gap: 6px;
+    z-index: 1001;
+}
+
+.menu-toggle span {
+    width: 30px;
+    height: 3px;
+    background: var(--accent-cyan);
+    border-radius: 5px;
+    transition: var(--transition);
+}
+
+/* Responsive Mobile Layout */
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: flex; /* Show on mobile */
+    }
+
+    .nav-links {
+        position: fixed;
+        top: 0;
+        right: -100%; /* Hidden off-screen */
+        width: 70%;
+        height: 100vh;
+        background: rgba(10, 10, 12, 0.98);
+        backdrop-filter: blur(20px);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: 0.4s ease-in-out;
+        border-left: 1px solid var(--glass-border);
+    }
+
+    /* Class to trigger showing the menu */
+    .nav-links.nav-active {
+        right: 0;
+    }
+
+    .nav-links li {
+        margin: 20px 0;
+    }
+
+    /* Hamburger to 'X' Animation */
+    .menu-toggle.is-active span:nth-child(1) {
+        transform: translateY(9px) rotate(45deg);
+    }
+    .menu-toggle.is-active span:nth-child(2) {
+        opacity: 0;
+    }
+    .menu-toggle.is-active span:nth-child(3) {
+        transform: translateY(-9px) rotate(-45deg);
+    }
+}
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">🎮 <span>EasyPisz</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="games.html">Games</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html" class="active">Contact</a></li>
+        </ul>
+    </nav>
+    <nav>
+    <a href="index.html" class="logo">🎮 <span>EasyPisz</span></a>
+    
+    <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="games.html">Games</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+
+    <div class="menu-toggle" id="mobileMenu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</nav>
+
+    <header class="header">
+        <h1>Contact & Feedback</h1>
+        <p>Have a bug report or a game suggestion? Reach out to the EasyPisz team and help us improve your gaming experience.</p>
+    </header>
+
+    <div class="container">
+        <main class="contact-form-card">
+            <form id="contactForm" novalidate>
+                <div class="form-group">
+                    <input type="text" id="name" class="form-input" placeholder=" " required>
+                    <label class="form-label">Full Name</label>
+                    <div class="error-text" id="nameError">Please enter your name.</div>
+                </div>
+
+                <div class="form-group">
+                    <input type="email" id="email" class="form-input" placeholder=" " required>
+                    <label class="form-label">Email Address</label>
+                    <div class="error-text" id="emailError">Please enter a valid email.</div>
+                </div>
+
+                <div class="form-group">
+                    <textarea id="message" class="form-input" rows="5" placeholder=" " required></textarea>
+                    <label class="form-label">Your Message</label>
+                    <div class="error-text" id="messageError">Message cannot be empty.</div>
+                </div>
+
+                <div class="rating-container">
+                    <p>Rate your experience:</p>
+                    <div class="stars" id="starRating">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                    <input type="hidden" id="ratingValue" value="0">
+                </div>
+
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+
+            <div id="lastFeedback" class="recent-feedback">
+                <h4>Your Last Feedback:</h4>
+                <p id="feedbackText" style="font-size: 0.9rem; color: #ccc;"></p>
+            </div>
+        </main>
+
+        <aside class="info-sidebar">
+            <div class="info-card">
+                <h3>Get in Touch</h3>
+                <div class="contact-item">📧 rajbhagne0211@email.com</div>
+                <div class="contact-item">📍 Mumbai, Maharashtra, India</div>
+                
+                <div class="social-links">
+                    <a href="#" class="social-icon">IG</a>
+                    <a href="#" class="social-icon">GH</a>
+                    <a href="#" class="social-icon">TW</a>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>Our Location</h3>
+                <div class="map-placeholder">
+                    Map Coming Soon
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="successToast" class="success-toast">
+        ✅ Thank you for your feedback!
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <a href="index.html" class="logo" style="justify-content: center; margin-bottom: 15px;">🎮 <span>EasyPisz</span></a>
+            <p style="color: #666; max-width: 400px; margin: 0 auto;">The ultimate destination for college students to play, learn, and relax.</p>
+        </div>
+        <p class="footer-copy">© 2026 EasyPisz | Developed by <strong>Raj Bhagne</strong></p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('contactForm');
+            const stars = document.querySelectorAll('.star');
+            const ratingInput = document.getElementById('ratingValue');
+            const toast = document.getElementById('successToast');
+            const feedbackBox = document.getElementById('lastFeedback');
+            const feedbackText = document.getElementById('feedbackText');
+
+            // Load last feedback from LocalStorage
+            const savedFeedback = localStorage.getItem('easyPiszFeedback');
+            if (savedFeedback) {
+                feedbackBox.style.display = 'block';
+                feedbackText.innerText = savedFeedback;
+            }
+
+            // Star Rating Logic
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const val = star.getAttribute('data-value');
+                    ratingInput.value = val;
+                    updateStars(val);
+                });
+
+                star.addEventListener('mouseover', () => {
+                    updateStars(star.getAttribute('data-value'));
+                });
+
+                star.addEventListener('mouseleave', () => {
+                    updateStars(ratingInput.value);
+                });
+            });
+
+            function updateStars(val) {
+                stars.forEach(s => {
+                    s.classList.toggle('active', s.getAttribute('data-value') <= val);
+                });
+            }
+
+            // Form Validation and Submission
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let isValid = true;
+
+                // Reset errors
+                document.querySelectorAll('.error-text').forEach(el => el.style.display = 'none');
+
+                // Name Validation
+                const name = document.getElementById('name').value.trim();
+                if (!name) {
+                    document.getElementById('nameError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // Email Validation
+                const email = document.getElementById('email').value.trim();
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    document.getElementById('emailError').style.display = 'block';
+                    isValid = false;
+                }
+
+                // Message Validation
+                const message = document.getElementById('message').value.trim();
+                if (!message) {
+                    document.getElementById('messageError').style.display = 'block';
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    // Save to LocalStorage
+                    const feedbackString = `"${message}" - Rated ${ratingInput.value || 0} Stars`;
+                    localStorage.setItem('easyPiszFeedback', feedbackString);
+
+                    // Show Success
+                    toast.style.display = 'block';
+                    
+                    // Update UI
+                    feedbackBox.style.display = 'block';
+                    feedbackText.innerText = feedbackString;
+
+                    // Reset Form
+                    form.reset();
+                    updateStars(0);
+                    ratingInput.value = 0;
+
+                    // Hide Toast after 4 seconds
+                    setTimeout(() => {
+                        toast.style.display = 'none';
+                    }, 4000);
+                }
+            });
+        });
+        const mobileMenu = document.getElementById('mobileMenu');
+const navLinks = document.getElementById('navLinks');
+
+mobileMenu.addEventListener('click', () => {
+    // Toggle the 'nav-active' class to slide the menu
+    navLinks.classList.toggle('nav-active');
+    
+    // Toggle the 'is-active' class for the hamburger animation
+    mobileMenu.classList.toggle('is-active');
+});
+
+// Close menu if a link is clicked
+document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', () => {
+        navLinks.classList.remove('nav-active');
+        mobileMenu.classList.remove('is-active');
+    });
+});
+    </script>
+</body>
+</html>

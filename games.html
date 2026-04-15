@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EasyPisz — All Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ══════════════════════════════════════════
+       RESET & CSS VARIABLES
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-void:       #020408;
+      --bg-dark:       #060c14;
+      --bg-card:       #0a1220;
+      --bg-card-hover: #0e1a2e;
+
+      --cyan:          #00f5ff;
+      --cyan-dim:      #00c4cc;
+      --blue:          #0080ff;
+      --blue-bright:   #38b2ff;
+      --purple:        #7b2fff;
+      --purple-dim:    #5a1fcc;
+      --magenta:       #ff00aa;
+      --gold:          #ffd700;
+
+      --text-primary:  #e8f4ff;
+      --text-secondary:#8aabcc;
+      --text-muted:    #3a5a7a;
+
+      --glow-cyan:     0 0 20px rgba(0,245,255,0.5), 0 0 60px rgba(0,245,255,0.15);
+      --glow-blue:     0 0 20px rgba(0,128,255,0.5), 0 0 60px rgba(0,128,255,0.15);
+      --glow-purple:   0 0 20px rgba(123,47,255,0.5), 0 0 60px rgba(123,47,255,0.15);
+
+      --border-subtle: 1px solid rgba(0,245,255,0.08);
+      --border-glow:   1px solid rgba(0,245,255,0.35);
+
+      --radius-card:   14px;
+      --radius-btn:    8px;
+
+      --font-display:  'Orbitron', monospace;
+      --font-body:     'Rajdhani', sans-serif;
+
+      --nav-height:    70px;
+      --transition:    all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --container:     1300px;
+      --pad-x:         40px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════════
+       SCROLLBAR
+    ══════════════════════════════════════════ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--purple-dim); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+    /* ══════════════════════════════════════════
+       ANIMATED BACKGROUND
+    ══════════════════════════════════════════ */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,245,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridDrift 30s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridDrift {
+      0%   { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+    .bg-orbs {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .bg-orbs::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      top: -200px; left: -200px;
+      background: radial-gradient(circle, rgba(123,47,255,0.12) 0%, transparent 70%);
+      animation: orbFloat1 20s ease-in-out infinite;
+    }
+    .bg-orbs::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      bottom: -150px; right: -150px;
+      background: radial-gradient(circle, rgba(0,245,255,0.08) 0%, transparent 70%);
+      animation: orbFloat2 25s ease-in-out infinite;
+    }
+    @keyframes orbFloat1 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(80px,60px) scale(1.15); }
+    }
+    @keyframes orbFloat2 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(-60px,-80px) scale(1.1); }
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9998;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.012) 2px, rgba(0,0,0,0.012) 4px);
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════ */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--pad-x);
+      background: rgba(2,4,8,0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,245,255,0.1);
+      transition: var(--transition);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--cyan);
+      text-decoration: none;
+      letter-spacing: 2px;
+      text-shadow: var(--glow-cyan);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .nav-logo:hover { text-shadow: var(--glow-cyan), 0 0 80px rgba(0,245,255,0.4); }
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 4px;
+      align-items: center;
+    }
+    .nav-links a {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .nav-links a:hover {
+      color: var(--cyan);
+      border-color: rgba(0,245,255,0.2);
+      background: rgba(0,245,255,0.05);
+    }
+    .nav-links a.active {
+      color: var(--cyan);
+      border-color: rgba(0,245,255,0.3);
+      background: rgba(0,245,255,0.08);
+      text-shadow: var(--glow-cyan);
+    }
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,245,255,0.1);
+      background: rgba(0,245,255,0.04);
+      transition: var(--transition);
+    }
+    .nav-toggle:hover { border-color: rgba(0,245,255,0.3); background: rgba(0,245,255,0.08); }
+    .nav-toggle span {
+      width: 22px; height: 2px;
+      background: var(--cyan);
+      border-radius: 2px;
+      transition: var(--transition);
+      display: block;
+    }
+
+    /* ══════════════════════════════════════════
+       LAYOUT WRAPPER
+    ══════════════════════════════════════════ */
+    .main-wrapper {
+      position: relative;
+      z-index: 1;
+      padding-top: var(--nav-height);
+    }
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding-left: var(--pad-x);
+      padding-right: var(--pad-x);
+    }
+
+    /* ══════════════════════════════════════════
+       PAGE HEADER
+    ══════════════════════════════════════════ */
+    .page-header {
+      position: relative;
+      padding: 70px var(--pad-x) 50px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .page-header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(123,47,255,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,245,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      letter-spacing: 1px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb a { color: var(--cyan-dim); text-decoration: none; transition: var(--transition); }
+    .breadcrumb a:hover { color: var(--cyan); }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 40%, var(--blue-bright) 70%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+    .page-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+      max-width: 500px;
+      margin: 0 auto 16px;
+    }
+    .game-count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 18px;
+      background: rgba(0,245,255,0.08);
+      border: 1px solid rgba(0,245,255,0.2);
+      border-radius: 20px;
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      color: var(--cyan);
+      letter-spacing: 2px;
+    }
+
+    /* ══════════════════════════════════════════
+       CONTROLS SECTION
+    ══════════════════════════════════════════ */
+    .controls-section {
+      padding: 0 var(--pad-x) 28px;
+      max-width: var(--container);
+      margin: 0 auto;
+    }
+    .controls-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      background: rgba(10,18,32,0.8);
+      border: var(--border-subtle);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+    }
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 360px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 11px 42px 11px 40px;
+      background: rgba(2,4,8,0.8);
+      border: 1px solid rgba(0,245,255,0.15);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus {
+      border-color: var(--cyan);
+      background: rgba(0,245,255,0.04);
+      box-shadow: 0 0 0 3px rgba(0,245,255,0.08);
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--text-muted);
+      cursor: pointer; font-size: 0.9rem;
+      opacity: 0; pointer-events: none;
+      transition: var(--transition);
+      padding: 4px;
+      line-height: 1;
+    }
+    .search-clear:hover { color: var(--cyan); }
+    .search-clear.visible { opacity: 1; pointer-events: all; }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .filter-label {
+      font-family: var(--font-display);
+      font-size: 0.58rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      margin-right: 2px;
+    }
+    .filter-btn {
+      font-family: var(--font-display);
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,245,255,0.12);
+      background: rgba(2,4,8,0.6);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .filter-btn:hover {
+      border-color: rgba(0,245,255,0.35);
+      color: var(--cyan);
+      background: rgba(0,245,255,0.05);
+    }
+    .filter-btn.active {
+      border-color: var(--cyan);
+      color: var(--bg-void);
+      background: var(--cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    /* ══════════════════════════════════════════
+       SORT ROW
+    ══════════════════════════════════════════ */
+    .sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--pad-x) 20px;
+      max-width: var(--container);
+      margin: 0 auto;
+    }
+    .result-info {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+    .result-info strong { color: var(--cyan); font-weight: 600; }
+
+    /* ══════════════════════════════════════════
+       GAME GRID — MAIN
+    ══════════════════════════════════════════ */
+    .games-section {
+      padding: 0 var(--pad-x) 40px;
+      max-width: var(--container);
+      margin: 0 auto;
+    }
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    /* ── Game Card ── */
+    .game-card {
+      position: relative;
+      background: var(--bg-card);
+      border: var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: pointer;
+      animation: cardIn 0.5s ease both;
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to   { opacity: 1; transform: none; }
+    }
+    .game-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      border-color: rgba(0,245,255,0.35);
+      background: var(--bg-card-hover);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,245,255,0.08), inset 0 1px 0 rgba(0,245,255,0.12);
+    }
+    .badge {
+      position: absolute;
+      top: 12px; left: 12px;
+      z-index: 10;
+      font-family: var(--font-display);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .badge-hot  { background: rgba(255,50,50,0.9);  color: #fff; box-shadow: 0 0 12px rgba(255,50,50,0.5); }
+    .badge-new  { background: rgba(0,245,255,0.9);  color: var(--bg-void); box-shadow: 0 0 12px rgba(0,245,255,0.4); }
+    .badge-top  { background: rgba(255,215,0,0.9);  color: var(--bg-void); box-shadow: 0 0 12px rgba(255,215,0,0.4); }
+    .badge-free { background: rgba(123,47,255,0.9); color: #fff; box-shadow: 0 0 12px rgba(123,47,255,0.4); }
+
+    .card-img-wrap {
+      position: relative;
+      width: 100%; height: 170px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+      filter: brightness(0.9) saturate(1.1);
+      display: block;
+    }
+    .card-img-wrap .card-icon {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      transition: transform 0.4s ease;
+    }
+    .game-card:hover .card-img-wrap .card-icon { transform: scale(1.15); }
+    .card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 30%, rgba(2,4,8,0.65) 100%);
+      transition: var(--transition);
+    }
+    .game-card:hover .card-overlay {
+      background: linear-gradient(180deg, rgba(0,245,255,0.03) 0%, rgba(2,4,8,0.7) 100%);
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .card-category {
+      font-family: var(--font-display);
+      font-size: 0.55rem;
+      letter-spacing: 1.5px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .cat-action  { background: rgba(255,80,80,0.15); color: #ff6060; border: 1px solid rgba(255,80,80,0.2); }
+    .cat-puzzle  { background: rgba(123,47,255,0.15); color: #a060ff; border: 1px solid rgba(123,47,255,0.25); }
+    .cat-arcade  { background: rgba(0,245,255,0.12); color: var(--cyan); border: 1px solid rgba(0,245,255,0.2); }
+    .cat-racing  { background: rgba(255,165,0,0.12); color: #ffaa40; border: 1px solid rgba(255,165,0,0.2); }
+    .cat-strategy{ background: rgba(0,200,100,0.12); color: #40cc80; border: 1px solid rgba(0,200,100,0.2); }
+
+    .card-players {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex; align-items: center; gap: 3px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 1px;
+      margin-bottom: 7px;
+      line-height: 1.3;
+    }
+    .card-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .stars {
+      display: flex; gap: 1px;
+      align-items: center;
+    }
+    .star { font-size: 0.85rem; color: var(--text-muted); }
+    .star.filled { color: var(--gold); text-shadow: 0 0 6px rgba(255,215,0,0.4); }
+    .star.half   { color: var(--gold); opacity: 0.55; }
+    .rating-val  { font-size: 0.75rem; color: var(--text-secondary); margin-left: 4px; font-weight: 600; }
+
+    .btn-play {
+      font-family: var(--font-display);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--cyan);
+      background: transparent;
+      color: var(--cyan);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--transition);
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .btn-play::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--cyan);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+    }
+    .btn-play span { position: relative; z-index: 1; }
+    .btn-play:hover { color: var(--bg-void); box-shadow: var(--glow-cyan); }
+    .btn-play:hover::before { transform: scaleX(1); }
+
+    /* ── Stagger delays ── */
+    .game-card:nth-child(1) { animation-delay: 0.05s; }
+    .game-card:nth-child(2) { animation-delay: 0.10s; }
+    .game-card:nth-child(3) { animation-delay: 0.15s; }
+    .game-card:nth-child(4) { animation-delay: 0.20s; }
+    .game-card:nth-child(5) { animation-delay: 0.25s; }
+    .game-card:nth-child(6) { animation-delay: 0.30s; }
+    .game-card:nth-child(7) { animation-delay: 0.35s; }
+    .game-card:nth-child(8) { animation-delay: 0.40s; }
+
+    /* ══════════════════════════════════════════
+       NO RESULTS
+    ══════════════════════════════════════════ */
+    .no-results {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+      text-align: center; gap: 14px;
+    }
+    .no-results.visible { display: flex; }
+    .no-results-icon { font-size: 3.5rem; animation: floatBob 3s ease-in-out infinite; }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .no-results h3 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: var(--text-secondary);
+      letter-spacing: 2px;
+    }
+    .no-results p { color: var(--text-muted); font-size: 0.95rem; }
+    .btn-reset {
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,245,255,0.25);
+      background: rgba(0,245,255,0.06);
+      color: var(--cyan);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-reset:hover { background: var(--cyan); color: var(--bg-void); box-shadow: var(--glow-cyan); }
+
+    /* ══════════════════════════════════════════
+       SECTION DIVIDER
+    ══════════════════════════════════════════ */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0 20px;
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: var(--text-muted);
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,245,255,0.15), transparent);
+    }
+
+    /* ══════════════════════════════════════════
+       MORE GAMES SECTION
+    ══════════════════════════════════════════ */
+    .more-games {
+      padding: 10px var(--pad-x) 60px;
+      max-width: var(--container);
+      margin: 0 auto;
+    }
+    .more-games-heading {
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 60%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .more-games-sub {
+      text-align: center;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 36px;
+      letter-spacing: 0.5px;
+    }
+    .mg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .mg-card {
+      background: var(--bg-card);
+      border: var(--border-subtle);
+      border-radius: 14px;
+      padding: 26px 18px 22px;
+      text-align: center;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .mg-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,245,255,0.02) 0%, transparent 60%);
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .mg-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 30px rgba(123,47,255,0.12);
+      border-color: rgba(123,47,255,0.4);
+      background: var(--bg-card-hover);
+    }
+    .mg-card:hover::before { opacity: 1; }
+    .mg-emoji {
+      font-size: 40px;
+      line-height: 1;
+      margin-bottom: 2px;
+      transition: transform 0.3s ease;
+    }
+    .mg-card:hover .mg-emoji { transform: scale(1.2) rotate(-5deg); }
+    .mg-title {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 1.5px;
+    }
+    .mg-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      flex: 1;
+    }
+    .mg-btn {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 9px 22px;
+      font-family: var(--font-display);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--bg-void);
+      background: linear-gradient(135deg, var(--purple), #9b4aff);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(123,47,255,0.3);
+    }
+    .mg-btn:hover {
+      box-shadow: 0 0 20px rgba(123,47,255,0.6), 0 6px 24px rgba(0,0,0,0.4);
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #9b4aff, var(--purple));
+    }
+
+    /* ══════════════════════════════════════════
+       GAME MODAL OVERLAY
+    ══════════════════════════════════════════ */
+    .game-modal {
+      position: fixed; inset: 0;
+      z-index: 9999;
+      background: rgba(2,4,8,0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      animation: modalIn 0.25s ease;
+      padding: 20px;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to   { opacity: 1; transform: none; }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 640px;
+      margin-bottom: 20px;
+    }
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 2px;
+      text-shadow: var(--glow-cyan);
+    }
+    .modal-close {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,245,255,0.25);
+      background: rgba(0,245,255,0.06);
+      color: var(--cyan);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(255,50,50,0.15); border-color: rgba(255,50,50,0.4); color: #ff6060; }
+    .modal-body {
+      width: 100%;
+      max-width: 640px;
+      background: var(--bg-card);
+      border: 1px solid rgba(0,245,255,0.15);
+      border-radius: 16px;
+      padding: 28px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    /* Game-specific styles inside modal */
+    .game-score {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(255,215,0,0.4);
+      letter-spacing: 2px;
+    }
+    .game-msg {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      min-height: 24px;
+      text-align: center;
+    }
+    .game-btn {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 11px 28px;
+      border-radius: 8px;
+      border: 1px solid var(--cyan);
+      background: rgba(0,245,255,0.08);
+      color: var(--cyan);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .game-btn:hover { background: var(--cyan); color: var(--bg-void); box-shadow: var(--glow-cyan); }
+    .game-btn.purple {
+      border-color: var(--purple);
+      background: rgba(123,47,255,0.12);
+      color: #a060ff;
+    }
+    .game-btn.purple:hover { background: var(--purple); color: #fff; box-shadow: var(--glow-purple); }
+    .game-input {
+      width: 100%;
+      max-width: 300px;
+      padding: 12px 18px;
+      background: rgba(2,4,8,0.8);
+      border: 1px solid rgba(0,245,255,0.2);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 1.1rem;
+      text-align: center;
+      outline: none;
+      transition: var(--transition);
+    }
+    .game-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,245,255,0.08); }
+    .game-grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 80px);
+      gap: 8px;
+    }
+    .ttt-cell {
+      width: 80px; height: 80px;
+      background: rgba(0,245,255,0.04);
+      border: 1px solid rgba(0,245,255,0.15);
+      border-radius: 10px;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 900;
+    }
+    .ttt-cell:hover:empty { background: rgba(0,245,255,0.08); border-color: rgba(0,245,255,0.3); }
+    .ttt-cell.x { color: var(--cyan); text-shadow: var(--glow-cyan); }
+    .ttt-cell.o { color: #ff6060; text-shadow: 0 0 12px rgba(255,80,80,0.5); }
+    .quiz-options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; }
+    .quiz-opt {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 1.5px;
+      padding: 11px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,245,255,0.15);
+      background: rgba(10,18,32,0.8);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      min-width: 120px;
+      text-align: center;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); background: rgba(0,245,255,0.05); }
+    .quiz-opt.correct { border-color: #40cc80; background: rgba(0,200,100,0.1); color: #40cc80; }
+    .quiz-opt.wrong   { border-color: #ff6060; background: rgba(255,80,80,0.08); color: #ff6060; }
+    .treasure-grid { display: grid; grid-template-columns: repeat(5, 58px); gap: 8px; }
+    .treasure-box {
+      width: 58px; height: 58px;
+      background: rgba(0,245,255,0.04);
+      border: 1px solid rgba(0,245,255,0.12);
+      border-radius: 10px;
+      font-size: 1.6rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .treasure-box:hover:not(:disabled) { background: rgba(0,245,255,0.08); border-color: rgba(0,245,255,0.3); transform: scale(1.05); }
+    .treasure-box.found { background: rgba(255,215,0,0.1); border-color: var(--gold); }
+    .treasure-box.empty { background: rgba(255,80,80,0.05); border-color: rgba(255,80,80,0.2); opacity: 0.6; }
+    .ludo-board { width: 180px; height: 20px; background: rgba(0,245,255,0.06); border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,245,255,0.15); }
+    .ludo-piece { width: 20px; height: 20px; background: var(--cyan); border-radius: 50%; transition: left 0.4s ease; position: relative; }
+    .math-display {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--text-primary);
+      letter-spacing: 3px;
+      padding: 16px 30px;
+      background: rgba(0,245,255,0.04);
+      border: 1px solid rgba(0,245,255,0.1);
+      border-radius: 12px;
+    }
+    .arrow-target {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff2020 0%, #ff4040 20%, #ffffff 25%, #0080ff 30%, #ffffff 35%, #0080ff 40%, #ffffff 45%, #0080ff 50%, transparent 52%);
+      border: 2px solid rgba(255,255,255,0.2);
+      transition: transform 0.15s ease;
+      cursor: crosshair;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .arrow-target.hit { transform: scale(0.92); filter: brightness(1.5); }
+    .tower-visual {
+      width: 120px;
+      min-height: 40px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 0;
+    }
+    .tower-block {
+      height: 22px;
+      background: linear-gradient(90deg, var(--purple-dim), var(--purple));
+      border-radius: 4px;
+      animation: blockDrop 0.2s ease;
+      border: 1px solid rgba(123,47,255,0.4);
+    }
+    @keyframes blockDrop {
+      from { transform: translateY(-30px); opacity: 0; }
+      to   { transform: none; opacity: 1; }
+    }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    .footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid rgba(0,245,255,0.08);
+      background: rgba(2,4,8,0.97);
+      padding: 50px var(--pad-x) 30px;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    .footer-brand .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 2px;
+      text-shadow: var(--glow-cyan);
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .footer-brand p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      max-width: 260px;
+    }
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      margin-bottom: 16px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: var(--transition);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .footer-col ul a:hover { color: var(--cyan); padding-left: 4px; }
+    .footer-bottom {
+      border-top: 1px solid rgba(0,245,255,0.06);
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-copy { color: var(--text-muted); font-size: 0.83rem; }
+    .footer-copy strong { color: var(--cyan); }
+    .footer-socials { display: flex; gap: 8px; }
+    .social-btn {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,245,255,0.12);
+      background: rgba(0,245,255,0.04);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+    .social-btn:hover {
+      border-color: var(--cyan); color: var(--cyan);
+      background: rgba(0,245,255,0.08);
+      box-shadow: var(--glow-cyan);
+      transform: translateY(-2px);
+    }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE BREAKPOINTS
+    ══════════════════════════════════════════ */
+    @media (max-width: 1200px) {
+      :root { --pad-x: 30px; }
+      .mg-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    }
+    @media (max-width: 1024px) {
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .mg-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      :root { --pad-x: 20px; }
+      .navbar { padding: 0 20px; }
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        position: absolute;
+        top: var(--nav-height);
+        left: 0; right: 0;
+        background: rgba(2,4,8,0.98);
+        padding: 14px 20px;
+        border-bottom: var(--border-subtle);
+        backdrop-filter: blur(20px);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 10px 14px; font-size: 0.7rem; }
+      .nav-toggle { display: flex; }
+      .page-header { padding: 50px 20px 36px; }
+      .controls-section { padding: 0 20px 20px; }
+      .controls-inner { flex-direction: column; align-items: stretch; gap: 14px; }
+      .search-wrapper { max-width: 100%; min-width: 0; }
+      .filter-group { justify-content: flex-start; }
+      .games-section, .sort-row, .more-games { padding-left: 20px; padding-right: 20px; }
+      .game-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+      .mg-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .mg-card { padding: 20px 14px 18px; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 22px; }
+      .footer { padding: 36px 20px 22px; }
+      .game-grid-3x3 { grid-template-columns: repeat(3, 70px); }
+      .ttt-cell { width: 70px; height: 70px; }
+      .treasure-grid { grid-template-columns: repeat(5, 48px); gap: 6px; }
+      .treasure-box { width: 48px; height: 48px; font-size: 1.3rem; }
+    }
+    @media (max-width: 560px) {
+      .game-grid { grid-template-columns: 1fr; }
+      .mg-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .mg-emoji { font-size: 32px; }
+      .mg-title { font-size: 0.7rem; }
+      .modal-body { padding: 20px 16px; }
+      .game-grid-3x3 { grid-template-columns: repeat(3, 62px); }
+      .ttt-cell { width: 62px; height: 62px; font-size: 1.7rem; }
+    }
+    @media (max-width: 400px) {
+      .mg-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .filter-btn { font-size: 0.58rem; padding: 6px 10px; }
+      .treasure-grid { grid-template-columns: repeat(5, 44px); }
+      .treasure-box { width: 44px; height: 44px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orbs"></div>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <span>🎮</span> EasyPisz
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="games.html" class="active">GAMES</a></li>
+      <li><a href="game.html">LEADERBOARD</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+      <li><a href="contact.html">CONTACT</a></li>
+    </ul>
+    <div class="nav-toggle" id="navToggle" aria-label="Toggle menu" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main-wrapper">
+
+    <!-- Page Header -->
+    <header class="page-header">
+      <div class="breadcrumb">
+        <a href="index.html">HOME</a>
+        <span>›</span>
+        <span>ALL GAMES</span>
+      </div>
+      <h1 class="page-title">🎮 All Games</h1>
+      <p class="page-subtitle">Select a game and start playing instantly</p>
+      <div class="game-count-badge">
+        ◈ &nbsp;<span id="totalCount">16</span> GAMES AVAILABLE
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <section class="controls-section">
+      <div class="controls-inner">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search games..." autocomplete="off" spellcheck="false" />
+          <button class="search-clear" id="searchClear" title="Clear">✕</button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">FILTER:</span>
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="action">Action</button>
+          <button class="filter-btn" data-filter="puzzle">Puzzle</button>
+          <button class="filter-btn" data-filter="arcade">Arcade</button>
+          <button class="filter-btn" data-filter="racing">Racing</button>
+          <button class="filter-btn" data-filter="strategy">Strategy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sort Row -->
+    <div class="sort-row">
+      <p class="result-info">
+        Showing <strong id="visibleCount">8</strong> of <strong id="totalCountSub">8</strong> games
+      </p>
+    </div>
+
+    <!-- Game Grid -->
+    <section class="games-section">
+      <div class="game-grid" id="gameGrid">
+
+        <!-- 1. Catch Game -->
+        <article class="game-card" data-category="arcade" data-title="catch game">
+          <span class="badge badge-hot">🔥 HOT</span>
+          <div class="card-img-wrap">
+            <div class="card-icon" style="background:linear-gradient(135deg,#0a2040,#001a3a,#002060);">🎯</div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-category cat-arcade">ARCADE</span>
+              <span class="card-players">👥 1P</span>
+            </div>
+            <h3 class="card-title">Catch Game</h3>
+            <p class="card-desc">Catch falling objects before they hit the ground. Fast reflexes required!</p>
+            <div class="card-footer">
+              <div class="stars">
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star half">★</span>
+                <span class="rating-val">4.5</span>
+              </div>
+              <a href="game.html?game=catch" class="btn-play"><span>▶ PLAY</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Snake -->
+        <article class="game-card" data-category="arcade" data-title="snake game">
+          <span class="badge badge-top">👑 TOP</span>
+          <div class="card-img-wrap">
+            <div class="card-icon" style="background:linear-gradient(135deg,#001a0a,#002814,#003018);">🐍</div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-category cat-arcade">ARCADE</span>
+              <span class="card-players">👥 1P</span>
+            </div>
+            <h3 class="card-title">Snake Game</h3>
+            <p class="card-desc">Classic snake arcade game — grow longer, avoid the walls and yourself.</p>
+            <div class="card-footer">
+              <div class="stars">
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span>
+                <span class="rating-val">5.0</span>
+              </div>
+              <a href="game.html?game=snake" class="btn-play"><span>▶ PLAY</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Neon Runner -->
+        <article class="game-card" data-category="action" data-title="neon runner">
+          <span class="badge badge-new">✨ NEW</span>
+          <div class="card-img-wrap">
+            <div class="card-icon" style="background:linear-gradient(135deg,#0d001a,#1a0030,#2a0050);">🏃</div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-category cat-action">ACTION</span>
+              <span class="card-players">👥 1P</span>
+            </div>
+            <h3 class="card-title">Neon Runner</h3>
+            <p class="card-desc">Sprint through a neon-lit cyber city, dodge obstacles and beat the clock.</p>
+            <div class="card-footer">
+              <div class="stars">
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star">★</span>
+                <span class="rating-val">4.0</span>
+              </div>
+              <a href="game.html?game=neonrunner" class="btn-play"><span>▶ PLAY</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Block Breaker -->
+        <article class="game-card" data-category="puzzle" data-title="block breaker">
+          <div class="card-img-wrap">
+            <div class="card-icon" style="background:linear-gradient(135deg,#1a0a00,#2a1200,#1a0a00);">🧱</div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-category cat-puzzle">PUZZLE</span>
+              <span class="card-players">👥 1P</span>
+            </div>
+            <h3 class="card-title">Block Breaker</h3>
+            <p class="card-desc">Smash all blocks using your ball and paddle. A timeless classic reimagined.</p>
+            <div class="card-footer">
+              <div class="stars">
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star half">★</span>
+                <span class="rating-val">4.3</span>
+              </div>
+              <a href="game.html?game=blockbreaker" class="btn-play"><span>▶ PLAY</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Space Shooter -->
+        <article class="game-card" data-category="action" data-title="space shooter">
+          <span class="badge badge-hot">🔥 HOT</span>
+          <div class="card-img-wrap">
+            <div class="card-icon" style="background:linear-gradient(135deg,#000814,#001030,#000020);">🚀</div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-category cat-action">ACTION</span>
+              <span class="card-players">👥 1P</span>
+            </div>
+            <h3 class="card-title">Space Shooter</h3>
+            <p class="card-desc">Defend the galaxy from alien invaders in this pulse-pounding space battle.</p>
+            <div class="card-footer">
+              <div class="stars">
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span>
+                <span class="rating-val">4.8</span>
+              </div>
+              <a href="game.html?game=spaceshooter" class="btn-play"><span>▶ PLAY</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Maze Escape -->
+        <article class="game-card" data-category="puzzle" data-title="maze escape">
+          <span class="badge badge-new">✨ NEW</span>
+          <div class="card-img-wrap">
+            <div class="card-icon" style="background:linear-gradient(135deg,#0a001a,#180030,#0a001a);">🌀</div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-category cat-puzzle">PUZZLE</span>
+              <span class="card-players">👥 1P</span>
+            </div>
+            <h3 class="card-title">Maze Escape</h3>
+            <p class="card-desc">Navigate through mind-bending labyrinths and escape before time runs out.</p>
+            <div class="card-footer">
+              <div class="stars">
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star">★</span>
+                <span class="rating-val">4.1</span>
+              </div>
+              <a href="game.html?game=mazeescape" class="btn-play"><span>▶ PLAY</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Pixel Racer -->
+        <article class="game-card" data-category="racing" data-title="pixel racer">
+          <div class="card-img-wrap">
+            <div class="card-icon" style="background:linear-gradient(135deg,#1a0800,#301200,#1a0800);">🏎️</div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-category cat-racing">RACING</span>
+              <span class="card-players">👥 2P</span>
+            </div>
+            <h3 class="card-title">Pixel Racer</h3>
+            <p class="card-desc">Burn rubber on retro pixel tracks. Drift, boost, and claim victory.</p>
+            <div class="card-footer">
+              <div class="stars">
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star half">★</span>
+                <span class="rating-val">4.4</span>
+              </div>
+              <a href="game.html?game=pixelracer" class="btn-play"><span>▶ PLAY</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. Tower Defense -->
+        <article class="game-card" data-category="strategy" data-title="tower defense">
+          <span class="badge badge-free">FREE</span>
+          <div class="card-img-wrap">
+            <div class="card-icon" style="background:linear-gradient(135deg,#001a0a,#002814,#001a0a);">🏰</div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-category cat-strategy">STRATEGY</span>
+              <span class="card-players">👥 1P</span>
+            </div>
+            <h3 class="card-title">Tower Defense</h3>
+            <p class="card-desc">Build towers, fortify your base, and defend against endless enemy waves.</p>
+            <div class="card-footer">
+              <div class="stars">
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span><span class="star filled">★</span>
+                <span class="star filled">★</span>
+                <span class="rating-val">4.7</span>
+              </div>
+              <a href="game.html?game=towerdefense" class="btn-play"><span>▶ PLAY</span></a>
+            </div>
+          </div>
+        </article>
+
+      </div><!-- /game-grid -->
+
+      <!-- No Results -->
+      <div class="no-results" id="noResults">
+        <div class="no-results-icon">🔭</div>
+        <h3>NO GAMES FOUND</h3>
+        <p>Try a different search or filter.</p>
+        <button class="btn-reset" id="resetBtn">↺ RESET FILTERS</button>
+      </div>
+
+    </section><!-- /games-section -->
+
+    <!-- ══ MORE GAMES ══ -->
+    <section class="more-games">
+      <div class="section-divider">◈ MORE GAMES</div>
+      <h2 class="more-games-heading">More Fun Games</h2>
+      <p class="more-games-sub">Quick-play mini games — click to play instantly</p>
+
+      <div class="mg-grid">
+        <div class="mg-card" onclick="openArrow()">
+          <div class="mg-emoji">🎯</div>
+          <div class="mg-title">ARROW SHOOTING</div>
+          <div class="mg-desc">Aim and hit the moving target. Test your precision!</div>
+          <button class="mg-btn">▶ Play Now</button>
+        </div>
+        <div class="mg-card" onclick="openTower()">
+          <div class="mg-emoji">🏗️</div>
+          <div class="mg-title">TOWER BUILDER</div>
+          <div class="mg-desc">Stack blocks perfectly to build the tallest tower.</div>
+          <button class="mg-btn">▶ Play Now</button>
+        </div>
+        <div class="mg-card" onclick="openQuiz()">
+          <div class="mg-emoji">🧠</div>
+          <div class="mg-title">QUIZ</div>
+          <div class="mg-desc">Test your knowledge across multiple categories.</div>
+          <button class="mg-btn">▶ Play Now</button>
+        </div>
+        <div class="mg-card" onclick="openMath()">
+          <div class="mg-emoji">➕</div>
+          <div class="mg-title">MATHS BLAST</div>
+          <div class="mg-desc">Solve math equations fast and beat your high score.</div>
+          <button class="mg-btn">▶ Play Now</button>
+        </div>
+        <div class="mg-card" onclick="openTreasure()">
+          <div class="mg-emoji">🗺️</div>
+          <div class="mg-title">TREASURE HUNT</div>
+          <div class="mg-desc">Find the hidden treasure box before time runs out.</div>
+          <button class="mg-btn">▶ Play Now</button>
+        </div>
+        <div class="mg-card" onclick="openLudo()">
+          <div class="mg-emoji">🎲</div>
+          <div class="mg-title">LUDO</div>
+          <div class="mg-desc">Roll the dice and race your piece to the finish.</div>
+          <button class="mg-btn">▶ Play Now</button>
+        </div>
+        <div class="mg-card" onclick="openTicTac()">
+          <div class="mg-emoji">❌⭕</div>
+          <div class="mg-title">TIC TAC TOE</div>
+          <div class="mg-desc">Classic 2-player strategy game. Get three in a row!</div>
+          <button class="mg-btn">▶ Play Now</button>
+        </div>
+        <div class="mg-card" onclick="openCoding()">
+          <div class="mg-emoji">💻</div>
+          <div class="mg-title">CODING QUIZ</div>
+          <div class="mg-desc">Test your programming knowledge with code puzzles.</div>
+          <button class="mg-btn">▶ Play Now</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-name"><span>🎮</span> EasyPisz</div>
+          <p>Your ultimate destination for browser-based games. Play instantly — no downloads, no installs. Just pure gaming fun.</p>
+        </div>
+        <div class="footer-col">
+          <h4>NAVIGATE</h4>
+          <ul>
+            <li><a href="index.html">⌂ &nbsp;Home</a></li>
+            <li><a href="games.html">◈ &nbsp;All Games</a></li>
+            <li><a href="about.html">◎ &nbsp;About Us</a></li>
+            <li><a href="contact.html">✉ &nbsp;Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>CATEGORIES</h4>
+          <ul>
+            <li><a href="#" data-filter-footer="action">⚔ &nbsp;Action</a></li>
+            <li><a href="#" data-filter-footer="puzzle">🧩 &nbsp;Puzzle</a></li>
+            <li><a href="#" data-filter-footer="arcade">🕹 &nbsp;Arcade</a></li>
+            <li><a href="#" data-filter-footer="racing">🏎 &nbsp;Racing</a></li>
+            <li><a href="#" data-filter-footer="strategy">🏰 &nbsp;Strategy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>LEGAL</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Use</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">Support</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 <strong>EasyPisz</strong>. All rights reserved. Built for gamers, by gamers.</p>
+        <div class="footer-socials">
+          <a class="social-btn" href="#" title="Twitter">𝕏</a>
+          <a class="social-btn" href="#" title="Discord">🎮</a>
+          <a class="social-btn" href="#" title="GitHub">⌘</a>
+          <a class="social-btn" href="#" title="YouTube">▶</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════════ -->
+  <script>
+    /* ── Navbar: Mobile Toggle ── */
+    const navToggle = document.getElementById('navToggle');
+    const navLinks  = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      const [s1, s2, s3] = navToggle.querySelectorAll('span');
+      if (open) {
+        s1.style.transform = 'rotate(45deg) translate(5px,5px)';
+        s2.style.opacity   = '0';
+        s3.style.transform = 'rotate(-45deg) translate(5px,-5px)';
+      } else {
+        [s1,s2,s3].forEach(s => { s.style.transform=''; s.style.opacity=''; });
+      }
+    });
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      navToggle.querySelectorAll('span').forEach(s => { s.style.transform=''; s.style.opacity=''; });
+    }));
+
+    /* ── Navbar scroll shadow ── */
+    window.addEventListener('scroll', () => {
+      const nb = document.getElementById('navbar');
+      if (window.scrollY > 20) {
+        nb.style.boxShadow = '0 4px 40px rgba(0,0,0,0.7)';
+        nb.style.borderBottomColor = 'rgba(0,245,255,0.2)';
+      } else {
+        nb.style.boxShadow = '';
+        nb.style.borderBottomColor = '';
+      }
+    });
+
+    /* ── Filtering ── */
+    const searchInput  = document.getElementById('searchInput');
+    const searchClear  = document.getElementById('searchClear');
+    const filterBtns   = document.querySelectorAll('.filter-btn');
+    const gameCards    = document.querySelectorAll('.game-card');
+    const gameGrid     = document.getElementById('gameGrid');
+    const noResults    = document.getElementById('noResults');
+    const visibleCount = document.getElementById('visibleCount');
+    const totalCountSub= document.getElementById('totalCountSub');
+    const resetBtn     = document.getElementById('resetBtn');
+
+    let activeFilter = 'all', searchQuery = '';
+    const TOTAL = gameCards.length;
+    totalCountSub.textContent = TOTAL;
+
+    function applyFilters() {
+      let shown = 0;
+      gameCards.forEach((card, i) => {
+        const cat   = card.dataset.category.toLowerCase();
+        const title = card.dataset.title.toLowerCase();
+        const ok    = (activeFilter === 'all' || cat === activeFilter) &&
+                      (searchQuery === '' || title.includes(searchQuery));
+        if (ok) {
+          card.style.display = '';
+          card.style.animation = 'none';
+          void card.offsetHeight;
+          card.style.animation = '';
+          card.style.animationDelay = (i * 0.05) + 's';
+          shown++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+      visibleCount.textContent = shown;
+      noResults.classList.toggle('visible', shown === 0);
+      gameGrid.style.display   = shown === 0 ? 'none' : '';
+    }
+
+    searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      searchClear.classList.toggle('visible', searchQuery.length > 0);
+      applyFilters();
+    });
+    searchClear.addEventListener('click', () => {
+      searchInput.value = ''; searchQuery = '';
+      searchClear.classList.remove('visible');
+      searchInput.focus(); applyFilters();
+    });
+    filterBtns.forEach(btn => btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      applyFilters();
+    }));
+    resetBtn.addEventListener('click', () => {
+      searchInput.value = ''; searchQuery = ''; activeFilter = 'all';
+      searchClear.classList.remove('visible');
+      filterBtns.forEach(b => b.classList.remove('active'));
+      filterBtns[0].classList.add('active');
+      applyFilters();
+    });
+    document.querySelectorAll('[data-filter-footer]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const cat = link.dataset.filterFooter;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => {
+          activeFilter = cat;
+          filterBtns.forEach(b => b.classList.toggle('active', b.dataset.filter === cat));
+          applyFilters();
+        }, 400);
+      });
+    });
+    gameCards.forEach(card => {
+      card.addEventListener('click', e => {
+        if (e.target.closest('.btn-play')) return;
+        const btn = card.querySelector('.btn-play');
+        if (btn) window.location.href = btn.href;
+      });
+    });
+    navToggle.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();navToggle.click();} });
+    applyFilters();
+
+    /* ══════════════════════════════════════════
+       MODAL HELPER
+    ══════════════════════════════════════════ */
+    function createModal(title, bodyHTML) {
+      const existing = document.getElementById('gameModalOverlay');
+      if (existing) existing.remove();
+      const overlay = document.createElement('div');
+      overlay.className = 'game-modal';
+      overlay.id = 'gameModalOverlay';
+      overlay.innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">${title}</div>
+          <button class="modal-close" onclick="document.getElementById('gameModalOverlay').remove()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          ${bodyHTML}
+        </div>`;
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+      return overlay;
+    }
+
+    /* ══════════════════════════════════════════
+       🎯 ARROW SHOOTING GAME
+    ══════════════════════════════════════════ */
+    function openArrow() {
+      createModal('🎯 ARROW SHOOTING', `
+        <div class="game-score" id="arrowScore">Score: 0</div>
+        <div class="game-msg" id="arrowMsg">Click the target!</div>
+        <div class="arrow-target" id="arrowTarget" onclick="arrowHit()">🎯</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <button class="game-btn" onclick="arrowStart()">▶ NEW GAME</button>
+        </div>
+      `);
+      arrowStart();
+    }
+    let arrowScore=0, arrowTimer=null, arrowActive=false;
+    function arrowStart() {
+      arrowScore=0; arrowActive=true;
+      document.getElementById('arrowScore').textContent='Score: 0';
+      document.getElementById('arrowMsg').textContent='🕐 30s — Click the target!';
+      clearInterval(arrowTimer);
+      let time=30;
+      arrowMoveTarget();
+      arrowTimer = setInterval(()=>{
+        time--;
+        if(document.getElementById('arrowMsg')) document.getElementById('arrowMsg').textContent=`🕐 ${time}s — Keep shooting!`;
+        if(time<=0){ clearInterval(arrowTimer); arrowActive=false; if(document.getElementById('arrowMsg')) document.getElementById('arrowMsg').textContent=`⏱ Time's up! Final: ${arrowScore}`; }
+      },1000);
+    }
+    function arrowHit() {
+      if(!arrowActive) return;
+      arrowScore++;
+      const t = document.getElementById('arrowTarget');
+      if(t){ t.classList.add('hit'); setTimeout(()=>t.classList.remove('hit'),120); }
+      if(document.getElementById('arrowScore')) document.getElementById('arrowScore').textContent=`Score: ${arrowScore}`;
+      arrowMoveTarget();
+    }
+    function arrowMoveTarget() {
+      const t = document.getElementById('arrowTarget');
+      const b = document.getElementById('modalBody');
+      if(!t||!b) return;
+      const bw=b.clientWidth-140, bh=200;
+      t.style.marginLeft = Math.max(0,Math.floor(Math.random()*bw)-50)+'px';
+    }
+
+    /* ══════════════════════════════════════════
+       🏗️ TOWER BUILDER
+    ══════════════════════════════════════════ */
+    function openTower() {
+      createModal('🏗️ TOWER BUILDER', `
+        <div class="game-score" id="towerScore">Height: 0</div>
+        <div class="game-msg" id="towerMsg">Drop blocks to build!</div>
+        <div class="tower-visual" id="towerVisual"></div>
+        <button class="game-btn" onclick="towerDrop()">⬇ DROP BLOCK</button>
+        <button class="game-btn purple" onclick="towerReset()">↺ RESET</button>
+      `);
+    }
+    let towerH=0, towerFail=false;
+    function towerDrop() {
+      if(towerFail) return;
+      towerH++;
+      const v = document.getElementById('towerVisual');
+      const s = document.getElementById('towerScore');
+      const m = document.getElementById('towerMsg');
+      if(!v||!s) return;
+      const width = Math.max(30, 120 - (towerH-1)*8);
+      const block = document.createElement('div');
+      block.className='tower-block';
+      block.style.width=width+'px';
+      v.appendChild(block);
+      s.textContent=`Height: ${towerH}`;
+      const msgs=['Keep stacking!','Nice!','So tall!','Amazing!','Incredible!','You are a master!'];
+      if(m) m.textContent = towerH>=10 ? `🏆 Legend! ${towerH} blocks!` : msgs[Math.min(towerH-1, msgs.length-1)];
+      if(towerH>=15&&m) { m.textContent='🎖 MAX HEIGHT! You WIN!'; towerFail=true; }
+    }
+    function towerReset() {
+      towerH=0; towerFail=false;
+      const v=document.getElementById('towerVisual');
+      const s=document.getElementById('towerScore');
+      const m=document.getElementById('towerMsg');
+      if(v) v.innerHTML='';
+      if(s) s.textContent='Height: 0';
+      if(m) m.textContent='Drop blocks to build!';
+    }
+
+    /* ══════════════════════════════════════════
+       🧠 QUIZ GAME
+    ══════════════════════════════════════════ */
+    const quizData = [
+      {q:'What planet is known as the Red Planet?', a:'Mars', opts:['Venus','Mars','Jupiter','Saturn']},
+      {q:'What is 7 × 8?', a:'56', opts:['48','54','56','64']},
+      {q:'How many continents are there?', a:'7', opts:['5','6','7','8']},
+      {q:'What is the capital of France?', a:'Paris', opts:['London','Berlin','Paris','Rome']},
+      {q:'Water boils at how many degrees Celsius?', a:'100', opts:['90','95','100','110']},
+      {q:'Which gas do plants absorb?', a:'CO₂', opts:['O₂','N₂','CO₂','H₂']},
+      {q:'How many sides does a hexagon have?', a:'6', opts:['5','6','7','8']},
+      {q:'Who wrote Romeo and Juliet?', a:'Shakespeare', opts:['Dickens','Shakespeare','Twain','Austen']},
+    ];
+    let qIdx=0, qScore=0;
+    function openQuiz() {
+      qIdx=0; qScore=0;
+      createModal('🧠 QUIZ GAME', '<div id="quizInner"></div>');
+      renderQuiz();
+    }
+    function renderQuiz() {
+      const el = document.getElementById('quizInner');
+      if(!el) return;
+      if(qIdx>=quizData.length) {
+        el.innerHTML=`
+          <div class="game-score">🏆 ${qScore}/${quizData.length}</div>
+          <div class="game-msg">${qScore>=6?'Outstanding!':qScore>=4?'Good job!':'Keep practicing!'}</div>
+          <button class="game-btn" onclick="qIdx=0;qScore=0;renderQuiz()">▶ PLAY AGAIN</button>`;
+        return;
+      }
+      const {q,a,opts} = quizData[qIdx];
+      el.innerHTML=`
+        <div class="game-msg" style="font-size:1rem;color:var(--text-primary);margin-bottom:8px;">Q${qIdx+1}/${quizData.length}</div>
+        <div style="font-family:var(--font-body);font-size:1.05rem;color:var(--text-primary);text-align:center;margin-bottom:16px;line-height:1.5;">${q}</div>
+        <div class="quiz-options" id="quizOpts">
+          ${opts.map(o=>`<button class="quiz-opt" onclick="answerQuiz(this,'${o}','${a}')">${o}</button>`).join('')}
+        </div>
+        <div class="game-msg" id="quizFeedback"></div>`;
+    }
+    function answerQuiz(btn, chosen, correct) {
+      const opts = document.querySelectorAll('.quiz-opt');
+      opts.forEach(b => { b.disabled=true; if(b.textContent===correct) b.classList.add('correct'); });
+      const fb = document.getElementById('quizFeedback');
+      if(chosen===correct) {
+        qScore++; btn.classList.add('correct');
+        if(fb) fb.textContent='✅ Correct!';
+      } else {
+        btn.classList.add('wrong');
+        if(fb) fb.textContent=`❌ Wrong! Answer: ${correct}`;
+      }
+      setTimeout(()=>{ qIdx++; renderQuiz(); }, 1200);
+    }
+
+    /* ══════════════════════════════════════════
+       ➕ MATH BLAST
+    ══════════════════════════════════════════ */
+    let mathScore=0, mathTimer=null, mathActive=false;
+    function openMath() {
+      mathScore=0; mathActive=false;
+      createModal('➕ MATHS BLAST', `
+        <div class="game-score" id="mathScore">Score: 0</div>
+        <div class="game-msg" id="mathMsg">Press Start to play!</div>
+        <div class="math-display" id="mathQ">? + ? = ?</div>
+        <input class="game-input" id="mathAns" type="number" placeholder="Your answer" onkeydown="if(event.key==='Enter')checkMath()" />
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <button class="game-btn" onclick="mathStart()">▶ START</button>
+          <button class="game-btn purple" onclick="checkMath()">✓ SUBMIT</button>
+        </div>
+      `);
+    }
+    let mathA=0, mathB=0, mathOp='', mathAns_=0;
+    function mathStart() {
+      mathScore=0; mathActive=true;
+      if(document.getElementById('mathScore')) document.getElementById('mathScore').textContent='Score: 0';
+      clearInterval(mathTimer);
+      let t=45;
+      nextMath();
+      if(document.getElementById('mathMsg')) document.getElementById('mathMsg').textContent=`🕐 ${t}s`;
+      mathTimer = setInterval(()=>{
+        t--;
+        if(document.getElementById('mathMsg')) document.getElementById('mathMsg').textContent=`🕐 ${t}s`;
+        if(t<=0){
+          clearInterval(mathTimer); mathActive=false;
+          if(document.getElementById('mathMsg')) document.getElementById('mathMsg').textContent=`⏱ Done! Score: ${mathScore}`;
+          if(document.getElementById('mathQ')) document.getElementById('mathQ').textContent='Game Over!';
+        }
+      },1000);
+    }
+    function nextMath() {
+      const ops=['+','-','×'];
+      mathOp = ops[Math.floor(Math.random()*ops.length)];
+      mathA = Math.floor(Math.random()*12)+1;
+      mathB = Math.floor(Math.random()*12)+1;
+      mathAns_ = mathOp==='+'? mathA+mathB : mathOp==='-'? mathA-mathB : mathA*mathB;
+      if(document.getElementById('mathQ')) document.getElementById('mathQ').textContent=`${mathA} ${mathOp} ${mathB} = ?`;
+      const inp = document.getElementById('mathAns');
+      if(inp){inp.value=''; inp.focus();}
+    }
+    function checkMath() {
+      if(!mathActive) return;
+      const inp = document.getElementById('mathAns');
+      if(!inp) return;
+      const val = parseInt(inp.value);
+      if(isNaN(val)) return;
+      const s = document.getElementById('mathScore');
+      if(val===mathAns_) {
+        mathScore++;
+        if(s) s.textContent=`Score: ${mathScore}`;
+        const m=document.getElementById('mathMsg');
+        if(m) { m.style.color='#40cc80'; setTimeout(()=>{if(m)m.style.color='';},400); }
+      } else {
+        const m=document.getElementById('mathMsg');
+        if(m) { const prev=m.textContent; m.style.color='#ff6060'; setTimeout(()=>{if(m){m.style.color='';m.textContent=prev;}},500); }
+      }
+      nextMath();
+    }
+
+    /* ══════════════════════════════════════════
+       🗺️ TREASURE HUNT
+    ══════════════════════════════════════════ */
+    function openTreasure() {
+      createModal('🗺️ TREASURE HUNT', `
+        <div class="game-msg" id="trMsg">Find the hidden treasure! You have 3 tries.</div>
+        <div class="treasure-grid" id="trGrid"></div>
+        <div class="game-score" id="trScore" style="font-size:1.2rem;min-height:40px;"></div>
+        <button class="game-btn" onclick="treasureStart()">↺ NEW GAME</button>
+      `);
+      treasureStart();
+    }
+    function treasureStart() {
+      const grid=document.getElementById('trGrid');
+      const msg=document.getElementById('trMsg');
+      const sc=document.getElementById('trScore');
+      if(!grid) return;
+      const total=10, treasure=Math.floor(Math.random()*total);
+      let tries=3, done=false;
+      grid.innerHTML='';
+      if(msg) msg.textContent='Find the hidden treasure! 3 tries remaining.';
+      if(sc) sc.textContent='';
+      for(let i=0;i<total;i++) {
+        const box=document.createElement('div');
+        box.className='treasure-box'; box.textContent='📦';
+        box.addEventListener('click', ()=>{
+          if(done||box.disabled) return;
+          box.disabled=true; box.style.pointerEvents='none';
+          if(i===treasure) {
+            box.classList.add('found'); box.textContent='💰';
+            done=true;
+            if(msg) msg.textContent='🎉 You found the treasure!';
+            if(sc) sc.textContent=`✅ Won with ${tries} tries left!`;
+            grid.querySelectorAll('.treasure-box').forEach(b=>b.style.pointerEvents='none');
+          } else {
+            tries--;
+            box.classList.add('empty'); box.textContent='❌';
+            if(tries<=0) {
+              done=true;
+              const tb=grid.querySelectorAll('.treasure-box')[treasure];
+              if(tb){tb.classList.add('found');tb.textContent='💰';}
+              grid.querySelectorAll('.treasure-box').forEach(b=>b.style.pointerEvents='none');
+              if(msg) msg.textContent='😢 Out of tries! Treasure revealed.';
+              if(sc) sc.textContent='Better luck next time!';
+            } else {
+              if(msg) msg.textContent=`❌ Not here! ${tries} tr${tries===1?'y':'ies'} left.`;
+            }
+          }
+        });
+        grid.appendChild(box);
+      }
+    }
+
+    /* ══════════════════════════════════════════
+       🎲 LUDO RACE
+    ══════════════════════════════════════════ */
+    function openLudo() {
+      createModal('🎲 LUDO RACE', `
+        <div class="game-msg" id="ludoMsg">Roll the dice to move your piece!</div>
+        <div style="width:100%;max-width:300px;background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.12);border-radius:12px;padding:12px;position:relative;height:48px;">
+          <div id="ludoPiece" style="width:36px;height:36px;background:var(--cyan);border-radius:50%;position:absolute;top:6px;left:6px;transition:left 0.4s ease;display:flex;align-items:center;justify-content:center;font-size:1.2rem;box-shadow:var(--glow-cyan);">🔵</div>
+        </div>
+        <div class="game-score" id="ludoDice" style="font-size:3rem;min-height:60px;"></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <button class="game-btn" onclick="ludoRoll()">🎲 ROLL DICE</button>
+          <button class="game-btn purple" onclick="ludoReset()">↺ RESET</button>
+        </div>
+      `);
+    }
+    let ludoPos=0, ludoDone=false;
+    function ludoRoll() {
+      if(ludoDone) return;
+      const dice=Math.floor(Math.random()*6)+1;
+      const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+      const dd=document.getElementById('ludoDice');
+      if(dd) dd.textContent=faces[dice-1];
+      ludoPos=Math.min(ludoPos+dice, 10);
+      const piece=document.getElementById('ludoPiece');
+      if(piece) piece.style.left=(ludoPos*24+6)+'px';
+      const msg=document.getElementById('ludoMsg');
+      if(ludoPos>=10) {
+        ludoDone=true;
+        if(msg) msg.textContent='🏆 You reached the finish! You WIN!';
+      } else {
+        if(msg) msg.textContent=`Rolled ${dice}! Position: ${ludoPos}/10`;
+      }
+    }
+    function ludoReset() {
+      ludoPos=0; ludoDone=false;
+      const p=document.getElementById('ludoPiece');
+      const m=document.getElementById('ludoMsg');
+      const d=document.getElementById('ludoDice');
+      if(p) p.style.left='6px';
+      if(m) m.textContent='Roll the dice to move your piece!';
+      if(d) d.textContent='';
+    }
+
+    /* ══════════════════════════════════════════
+       ❌⭕ TIC TAC TOE
+    ══════════════════════════════════════════ */
+    function openTicTac() {
+      createModal('❌ TIC TAC TOE ⭕', `
+        <div class="game-msg" id="tttMsg">Player X starts!</div>
+        <div class="game-grid-3x3" id="tttBoard"></div>
+        <button class="game-btn" onclick="tttStart()">↺ NEW GAME</button>
+      `);
+      tttStart();
+    }
+    let tttBoard=Array(9).fill(''), tttTurn='X', tttDone=false;
+    const tttWins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function tttStart() {
+      tttBoard=Array(9).fill(''); tttTurn='X'; tttDone=false;
+      const b=document.getElementById('tttBoard');
+      const m=document.getElementById('tttMsg');
+      if(!b) return;
+      b.innerHTML='';
+      if(m) m.textContent='Player X starts!';
+      for(let i=0;i<9;i++) {
+        const cell=document.createElement('div');
+        cell.className='ttt-cell';
+        cell.dataset.i=i;
+        cell.addEventListener('click', ()=>tttMove(i));
+        b.appendChild(cell);
+      }
+    }
+    function tttMove(i) {
+      if(tttDone||tttBoard[i]) return;
+      tttBoard[i]=tttTurn;
+      const cells=document.querySelectorAll('.ttt-cell');
+      cells[i].textContent=tttTurn;
+      cells[i].classList.add(tttTurn.toLowerCase());
+      const winner=tttWins.find(([a,b,c])=>tttBoard[a]&&tttBoard[a]===tttBoard[b]&&tttBoard[b]===tttBoard[c]);
+      const m=document.getElementById('tttMsg');
+      if(winner) {
+        tttDone=true;
+        winner.forEach(idx=>cells[idx].style.background='rgba(0,245,255,0.15)');
+        if(m) m.textContent=`🎉 Player ${tttTurn} wins!`;
+      } else if(tttBoard.every(x=>x)) {
+        tttDone=true;
+        if(m) m.textContent="🤝 It's a draw!";
+      } else {
+        tttTurn=tttTurn==='X'?'O':'X';
+        if(m) m.textContent=`Player ${tttTurn}'s turn`;
+      }
+    }
+
+    /* ══════════════════════════════════════════
+       💻 CODING QUIZ
+    ══════════════════════════════════════════ */
+    const codeQ=[
+      {q:'What does `console.log()` do?',a:'Prints to console',opts:['Saves a file','Prints to console','Creates a variable','Loops code']},
+      {q:'Which is a valid JS variable declaration?',a:'let x = 5',opts:['variable x=5','int x=5','let x = 5','x := 5']},
+      {q:'What does `===` check in JS?',a:'Value and type',opts:['Only value','Only type','Value and type','Nothing']},
+      {q:'What is `typeof null` in JS?',a:'"object"',opts:['"null"','"undefined"','"object"','"string"']},
+      {q:'Which loop is guaranteed to run at least once?',a:'do...while',opts:['for','while','do...while','forEach']},
+      {q:'What does CSS stand for?',a:'Cascading Style Sheets',opts:['Computer Style System','Cascading Style Sheets','Creative Styling Script','Code Style Sheets']},
+    ];
+    let cqIdx=0, cqScore=0;
+    function openCoding() {
+      cqIdx=0; cqScore=0;
+      createModal('💻 CODING QUIZ', '<div id="cqInner"></div>');
+      renderCodeQ();
+    }
+    function renderCodeQ() {
+      const el=document.getElementById('cqInner');
+      if(!el) return;
+      if(cqIdx>=codeQ.length) {
+        el.innerHTML=`
+          <div class="game-score">🏆 ${cqScore}/${codeQ.length}</div>
+          <div class="game-msg">${cqScore>=5?'🌟 Expert!':cqScore>=3?'👍 Good!':'📚 Keep learning!'}</div>
+          <button class="game-btn" onclick="cqIdx=0;cqScore=0;renderCodeQ()">▶ PLAY AGAIN</button>`;
+        return;
+      }
+      const {q,a,opts}=codeQ[cqIdx];
+      el.innerHTML=`
+        <div class="game-msg" style="font-size:0.85rem;">Q${cqIdx+1}/${codeQ.length}</div>
+        <div style="font-family:var(--font-body);font-size:1rem;color:var(--text-primary);text-align:center;margin-bottom:14px;padding:0 8px;line-height:1.5;">${q}</div>
+        <div class="quiz-options">
+          ${opts.map(o=>`<button class="quiz-opt" onclick="answerCode(this,'${o.replace(/'/g,"\\'")}','${a.replace(/'/g,"\\'")}')"><code>${o}</code></button>`).join('')}
+        </div>
+        <div class="game-msg" id="cqFeedback"></div>`;
+    }
+    function answerCode(btn, chosen, correct) {
+      const opts=document.querySelectorAll('#cqInner .quiz-opt');
+      opts.forEach(b=>{ b.disabled=true; if(b.textContent.trim()===correct) b.classList.add('correct'); });
+      const fb=document.getElementById('cqFeedback');
+      if(chosen===correct) { cqScore++; btn.classList.add('correct'); if(fb) fb.textContent='✅ Correct!'; }
+      else { btn.classList.add('wrong'); if(fb) fb.textContent=`❌ Answer: ${correct}`; }
+      setTimeout(()=>{ cqIdx++; renderCodeQ(); }, 1300);
+    }
+  </script>
+</body>
+</html>

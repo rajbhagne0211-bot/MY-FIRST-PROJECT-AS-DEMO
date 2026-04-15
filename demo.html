@@ -1,0 +1,224 @@
+<!-- START NEW GAMES SECTION -->
+
+<style>
+  .more-games {
+    padding: 60px 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  .more-games-heading {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .more-games-sub {
+    text-align: center;
+    font-size: 15px;
+    color: #94a3b8;
+    margin-bottom: 48px;
+  }
+
+  .mg-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  .mg-card {
+    background: #111827;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mg-card:hover {
+    transform: scale(1.04);
+    box-shadow: 0 12px 40px rgba(99, 102, 241, 0.15);
+    border-color: #6366f1;
+  }
+
+  .mg-emoji {
+    font-size: 44px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .mg-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #f1f5f9;
+    letter-spacing: -0.3px;
+  }
+
+  .mg-desc {
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.5;
+    min-height: 40px;
+  }
+
+  .mg-btn {
+    display: inline-block;
+    margin-top: auto;
+    padding: 12px 32px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: opacity 0.25s ease, transform 0.2s ease;
+    text-decoration: none;
+    min-width: 140px;
+    text-align: center;
+  }
+
+  .mg-btn:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+  }
+
+  .mg-btn:active {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 1024px) {
+    .mg-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .mg-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .more-games {
+      padding: 40px 16px;
+    }
+
+    .more-games-heading {
+      font-size: 26px;
+    }
+
+    .mg-card {
+      padding: 24px 20px;
+    }
+
+    .mg-btn {
+      padding: 14px 36px;
+      font-size: 15px;
+    }
+  }
+</style>
+
+<section class="more-games">
+
+  <h2 class="more-games-heading">More Games</h2>
+  <p class="more-games-sub">Pick a game and start playing instantly</p>
+
+  <div class="mg-grid">
+
+    <div class="mg-card">
+      <span class="mg-emoji">🎯</span>
+      <span class="mg-title">Arrow Shooting</span>
+      <span class="mg-desc">Aim precisely and hit the target before time runs out</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">🏗️</span>
+      <span class="mg-title">Tower Builder</span>
+      <span class="mg-desc">Stack blocks carefully to build the tallest tower</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">🧠</span>
+      <span class="mg-title">Quiz</span>
+      <span class="mg-desc">Test your general knowledge with fun questions</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">➕</span>
+      <span class="mg-title">Maths</span>
+      <span class="mg-desc">Solve math problems quickly and score points</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">🗺️</span>
+      <span class="mg-title">Treasure Hunt</span>
+      <span class="mg-desc">Explore the map and find hidden treasures</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">🎲</span>
+      <span class="mg-title">Ludo</span>
+      <span class="mg-desc">Classic board game — roll the dice and race to win</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">♟️</span>
+      <span class="mg-title">Chess</span>
+      <span class="mg-desc">Challenge your strategic thinking on the board</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">💻</span>
+      <span class="mg-title">Coding</span>
+      <span class="mg-desc">Solve coding puzzles and level up your skills</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">🔤</span>
+      <span class="mg-title">Word Making</span>
+      <span class="mg-desc">Form valid words from scrambled letters</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">❌⭕</span>
+      <span class="mg-title">Tic Tac Toe</span>
+      <span class="mg-desc">Classic X and O — outsmart your opponent</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">🔠</span>
+      <span class="mg-title">Word Guess</span>
+      <span class="mg-desc">Guess the hidden word one letter at a time</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+    <div class="mg-card">
+      <span class="mg-emoji">🧩</span>
+      <span class="mg-title">Memory Game</span>
+      <span class="mg-desc">Flip cards and find matching pairs to win</span>
+      <a href="#" class="mg-btn">Play Game</a>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- END NEW GAMES SECTION -->
